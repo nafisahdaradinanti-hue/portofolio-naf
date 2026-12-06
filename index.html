@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nafisah Daradinanti | Digital Content, Administration & Project Specialist</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js via CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        accent: {
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body 
+    x-data="portfolioApp()" 
+    :class="{ 'dark bg-slate-950 text-slate-100': darkMode, 'bg-slate-50 text-slate-800': !darkMode }"
+    class="font-sans antialiased transition-colors duration-300 selection:bg-primary-600 selection:text-white"
+>
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div 
+        x-show="toast.show" 
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-4"
+        class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border backdrop-blur-md"
+        :class="darkMode ? 'bg-slate-900/90 border-slate-700 text-white' : 'bg-white/95 border-slate-200 text-slate-800'"
+        style="display: none;"
+    >
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-check text-sm"></i>
+        </div>
+        <div>
+            <p class="text-sm font-semibold" x-text="toast.title"></p>
+            <p class="text-xs opacity-75" x-text="toast.message"></p>
+        </div>
+    </div>
+
+    <!-- Modal CV Preview / Ringkasan ATS -->
+    <div 
+        x-show="cvModalOpen" 
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+        x-transition.opacity
+        style="display: none;"
+    >
+        <div 
+            @click.away="cvModalOpen = false"
+            class="w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border max-h-[90vh] overflow-y-auto"
+            :class="darkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-800'"
+        >
+            <div class="flex items-center justify-between pb-4 border-b" :class="darkMode ? 'border-slate-800' : 'border-slate-100'">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-primary-600/10 text-primary-600 flex items-center justify-center">
+                        <i class="fa-solid fa-file-lines text-lg"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Ringkasan Eksekutif CV</h3>
+                        <p class="text-xs opacity-70">Nafisah Daradinanti — Sidoarjo, Jawa Timur</p>
+                    </div>
+                </div>
+                <button @click="cvModalOpen = false" class="p-2 rounded-xl hover:bg-slate-500/10 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="py-5 space-y-4 text-sm leading-relaxed">
+                <div class="p-4 rounded-2xl border" :class="darkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200/70'">
+                    <p class="font-semibold text-primary-600 mb-1">Sorotan Kualifikasi</p>
+                    <ul class="list-disc list-inside space-y-1 opacity-90">
+                        <li>Lulusan <strong>Bahasa Inggris, Universitas Airlangga</strong> (IPK 3.56 / 4.00).</li>
+                        <li>Pengalaman magang birokrasi & digitalisasi data di <strong>Setda Provinsi Jawa Timur</strong> & <strong>PDAM Surya Sembada</strong>.</li>
+                        <li>Portofolio kreatif mencakup penerbitan <strong>4 karya dwibahasa</strong>, produksi video iklan TV/Reels, dan 10+ lagu edukasi anak.</li>
+                        <li>Tipe Kepribadian: <strong>INFJ-A</strong> (Idealis, kreatif, mandiri, & terstruktur).</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl border" :class="darkMode ? 'border-slate-800' : 'border-slate-200'">
+                        <span class="text-xs uppercase tracking-wider opacity-60 block">Email Resmi</span>
+                        <span class="font-medium">nafisahdaradinanti@gmail.com</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl border" :class="darkMode ? 'border-slate-800' : 'border-slate-200'">
+                        <span class="text-xs uppercase tracking-wider opacity-60 block">Kontak / WhatsApp</span>
+                        <span class="font-medium">+62 821-4054-3011</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t flex flex-wrap justify-end gap-3" :class="darkMode ? 'border-slate-800' : 'border-slate-100'">
+                <button 
+                    @click="copyText('nafisahdaradinanti@gmail.com', 'Email Disalin!', 'Alamat email berhasil disalin ke clipboard.')"
+                    class="px-4 py-2.5 rounded-xl text-sm font-medium border transition hover:bg-slate-500/10"
+                    :class="darkMode ? 'border-slate-700' : 'border-slate-300'"
+                >
+                    <i class="fa-regular fa-copy mr-1.5"></i> Salin Email
+                </button>
+                <button 
+                    @click="downloadSummaryTxt()"
+                    class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-lg shadow-primary-600/25 transition flex items-center gap-2"
+                >
+                    <i class="fa-solid fa-download"></i> Unduh Ringkasan CV (.txt)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header 
+        class="sticky top-0 z-40 backdrop-blur-lg border-b transition-colors duration-300"
+        :class="darkMode ? 'bg-slate-950/80 border-slate-800/80' : 'bg-white/80 border-slate-200/80'"
+    >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo / Brand -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-accent-500 flex items-center justify-center text-white font-display font-bold text-lg shadow-md group-hover:scale-105 transition">
+                        ND
+                    </div>
+                    <span class="font-display font-bold text-lg tracking-tight">
+                        Nafisah<span class="text-primary-600">.</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+                    <a href="#about" class="opacity-80 hover:opacity-100 hover:text-primary-600 transition">About Me</a>
+                    <a href="#skills" class="opacity-80 hover:opacity-100 hover:text-primary-600 transition">Skills</a>
+                    <a href="#experience" class="opacity-80 hover:opacity-100 hover:text-primary-600 transition">Experience</a>
+                    <a href="#projects" class="opacity-80 hover:opacity-100 hover:text-primary-600 transition">Projects</a>
+                    <a href="#certificates" class="opacity-80 hover:opacity-100 hover:text-primary-600 transition">Certificates</a>
+                    <a href="#contact" class="opacity-80 hover:opacity-100 hover:text-primary-600 transition">Contact</a>
+                </nav>
+
+                <!-- Action Buttons (Theme Toggle & Mobile Menu) -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button 
+                        @click="darkMode = !darkMode" 
+                        aria-label="Toggle Dark Mode"
+                        class="p-2.5 rounded-xl border transition"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'"
+                    >
+                        <i class="fa-solid" :class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
+                    </button>
+
+                    <a 
+                        href="#contact" 
+                        class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white transition shadow-sm"
+                    >
+                        Hire Me
+                    </a>
+
+                    <!-- Mobile Menu Button -->
+                    <button 
+                        @click="mobileMenuOpen = !mobileMenuOpen" 
+                        class="md:hidden p-2.5 rounded-xl border"
+                        :class="darkMode ? 'border-slate-800 text-slate-200' : 'border-slate-200 text-slate-700'"
+                    >
+                        <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div 
+            x-show="mobileMenuOpen" 
+            x-transition
+            class="md:hidden border-t px-4 pt-3 pb-5 space-y-2"
+            :class="darkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'"
+            style="display: none;"
+        >
+            <a @click="mobileMenuOpen = false" href="#about" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-600/10 hover:text-primary-600">About Me</a>
+            <a @click="mobileMenuOpen = false" href="#skills" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-600/10 hover:text-primary-600">Skills</a>
+            <a @click="mobileMenuOpen = false" href="#experience" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-600/10 hover:text-primary-600">Experience & Org</a>
+            <a @click="mobileMenuOpen = false" href="#projects" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-600/10 hover:text-primary-600">Creative Projects</a>
+            <a @click="mobileMenuOpen = false" href="#certificates" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-600/10 hover:text-primary-600">Certificates</a>
+            <a @click="mobileMenuOpen = false" href="#contact" class="block px-3 py-2.5 rounded-xl text-sm font-medium hover:bg-primary-600/10 hover:text-primary-600">Contact</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
+        <!-- Decorative Tech Grid & Glow -->
+        <div class="absolute inset-0 -z-10 pointer-events-none">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-tr from-primary-600/20 via-accent-500/15 to-transparent blur-3xl rounded-full"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Column: Intro & CTAs -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-sm"
+                         :class="darkMode ? 'bg-primary-500/10 border-primary-500/30 text-primary-400' : 'bg-primary-50 border-primary-200 text-primary-700'">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Available for Opportunities • Sidoarjo & Surabaya
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.15]">
+                        Hi, I'm <br class="hidden sm:inline" />
+                        <span class="bg-gradient-to-r from-primary-600 via-blue-500 to-accent-500 bg-clip-text text-transparent">
+                            Nafisah Daradinanti
+                        </span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl font-semibold opacity-90 font-display">
+                        Bilingual Content Creator, Digital Administration & Project Specialist
+                    </p>
+
+                    <p class="text-base sm:text-lg opacity-75 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Lulusan Bahasa Inggris Universitas Airlangga (IPK 3.56) yang memadukan ketelitian administrasi digital, manajemen proyek, dan kreativitas produksi konten dwibahasa.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                        <button 
+                            @click="cvModalOpen = true"
+                            class="px-6 py-3.5 rounded-2xl font-semibold text-sm sm:text-base bg-primary-600 hover:bg-primary-700 text-white shadow-lg shadow-primary-600/25 hover:-translate-y-0.5 transition flex items-center gap-2.5"
+                        >
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            Download CV
+                        </button>
+
+                        <a 
+                            href="#contact"
+                            class="px-6 py-3.5 rounded-2xl font-semibold text-sm sm:text-base border transition hover:-translate-y-0.5 flex items-center gap-2.5"
+                            :class="darkMode ? 'bg-slate-900 border-slate-700 hover:border-primary-500 text-white' : 'bg-white border-slate-300 hover:border-primary-600 text-slate-800 shadow-sm'"
+                        >
+                            <i class="fa-regular fa-paper-plane text-primary-600"></i>
+                            Contact Me
+                        </a>
+                    </div>
+
+                    <!-- Quick Metrics -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t max-w-lg mx-auto lg:mx-0" :class="darkMode ? 'border-slate-800' : 'border-slate-200'">
+                        <div>
+                            <p class="font-display font-bold text-2xl sm:text-3xl text-primary-600">3.56</p>
+                            <p class="text-xs opacity-70 mt-0.5">GPA / 4.00 UNAIR</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-2xl sm:text-3xl text-accent-500">4+</p>
+                            <p class="text-xs opacity-70 mt-0.5">Bilingual Publications</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-2xl sm:text-3xl text-indigo-500">10+</p>
+                            <p class="text-xs opacity-70 mt-0.5">Creative Media Works</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Tech Profile Card -->
+                <div class="lg:col-span-5">
+                    <div 
+                        class="relative rounded-3xl p-6 sm:p-8 border shadow-2xl transition-all"
+                        :class="darkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200/90'"
+                    >
+                        <!-- Window Header Dots -->
+                        <div class="flex items-center justify-between pb-5 mb-6 border-b" :class="darkMode ? 'border-slate-800' : 'border-slate-100'">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            </div>
+                            <span class="text-xs font-mono opacity-60">profile.config.json</span>
+                        </div>
+
+                        <!-- Graduation Portrait Feature -->
+                        <div class="relative mb-5 rounded-2xl overflow-hidden border aspect-[4/3] group shadow-md" :class="darkMode ? 'border-slate-800' : 'border-slate-200'">
+                            <img 
+                                src="1000183843.jpg" 
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x600/1e293b/ffffff?text=Nafisah+Daradinanti+-+UNAIR';" 
+                                alt="Nafisah Daradinanti - Wisuda Universitas Airlangga" 
+                                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+                                <span class="text-xs font-medium bg-primary-600/90 backdrop-blur-sm px-2.5 py-1 rounded-lg">
+                                    <i class="fa-solid fa-award mr-1"></i> Class of 2025
+                                </span>
+                                <span class="text-[11px] opacity-90 font-mono">UNAIR Graduate</span>
+                            </div>
+                        </div>
+
+                        <!-- Avatar & Identity -->
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-primary-600 to-accent-500 p-0.5 shrink-0 shadow-lg">
+                                <img 
+                                    src="1000183843.jpg" 
+                                    onerror="this.onerror=null; this.src='https://placehold.co/200x200/2563eb/ffffff?text=ND';" 
+                                    alt="Nafisah Avatar" 
+                                    class="w-full h-full object-cover object-top rounded-[14px]"
+                                >
+                            </div>
+                            <div>
+                                <h2 class="font-display font-bold text-lg sm:text-xl">Nafisah Daradinanti</h2>
+                                <p class="text-xs sm:text-sm text-primary-600 font-medium">Universitas Airlangga Alumni</p>
+                                <div class="flex items-center gap-1.5 text-xs opacity-70 mt-1">
+                                    <i class="fa-solid fa-location-dot text-rose-500"></i>
+                                    <span>Sidoarjo, Jawa Timur, Indonesia</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Structured Data Preview -->
+                        <div class="space-y-3 text-xs sm:text-sm font-mono p-4 rounded-2xl" :class="darkMode ? 'bg-slate-950/80 text-slate-300' : 'bg-slate-50 text-slate-700'">
+                            <div class="flex justify-between">
+                                <span class="opacity-60">"personality":</span>
+                                <span class="font-semibold text-primary-600">"INFJ-A (Advocate)"</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-60">"languages":</span>
+                                <span class="font-semibold text-emerald-500">["Indonesia", "English"]</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-60">"focus":</span>
+                                <span class="font-semibold text-accent-600">"Content, Admin & Data"</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-60">"tools":</span>
+                                <span class="font-semibold">"MS Project, Digital Apps"</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Copy Contact -->
+                        <div class="mt-6 pt-5 border-t flex items-center justify-between gap-2" :class="darkMode ? 'border-slate-800' : 'border-slate-100'">
+                            <span class="text-xs opacity-70 truncate">nafisahdaradinanti@gmail.com</span>
+                            <button 
+                                @click="copyText('nafisahdaradinanti@gmail.com', 'Email Disalin!', 'Siap ditempel untuk mengirim pesan.')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-600/10 text-primary-600 hover:bg-primary-600 hover:text-white transition shrink-0"
+                            >
+                                <i class="fa-regular fa-copy mr-1"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 01. ABOUT ME & EDUCATION SECTION -->
+    <section id="about" class="py-16 sm:py-24 border-t" :class="darkMode ? 'border-slate-800/80 bg-slate-900/40' : 'border-slate-200/80 bg-white'">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-primary-600">01. About Me</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Profil, Pendidikan & Karakter</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left Column: Narrative & Next Chapter Visual -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="p-6 sm:p-8 rounded-3xl border space-y-4 leading-relaxed"
+                         :class="darkMode ? 'bg-slate-900/70 border-slate-800' : 'bg-slate-50/80 border-slate-200/80'">
+                        <h3 class="font-display font-bold text-xl flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-primary-600/10 text-primary-600 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-user-check"></i>
+                            </span>
+                            Ringkasan Profesional
+                        </h3>
+                        <p class="text-sm sm:text-base opacity-85">
+                            Lulusan Program Studi Bahasa Inggris dari <strong>Universitas Airlangga</strong> dengan pengalaman langsung di lingkungan birokrasi pemerintahan (Sekretariat Daerah Provinsi Jawa Timur) maupun perusahaan daerah (PDAM Surya Sembada Kota Surabaya).
+                        </p>
+                        <p class="text-sm sm:text-base opacity-85">
+                            Saya memiliki perpaduan kompetensi antara ketelitian administrasi digital, verifikasi data, manajemen proyek, dan kreativitas dalam produksi konten komunikasi dwibahasa. Terbiasa bekerja secara mandiri maupun kolaboratif lintas divisi dengan adaptabilitas tinggi.
+                        </p>
+
+                        <!-- Personality & Interests Pills -->
+                        <div class="pt-3 flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                                <i class="fa-solid fa-sparkles mr-1"></i> Kepribadian: INFJ-A
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/10 text-cyan-600 border border-cyan-500/20">
+                                <i class="fa-solid fa-pen-nib mr-1"></i> Bilingual Content
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                                <i class="fa-solid fa-folder-tree mr-1"></i> Digital Administration
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Photo Card 2: Stepping Into Professional World -->
+                    <div class="relative rounded-3xl overflow-hidden border group shadow-md aspect-[16/10]"
+                         :class="darkMode ? 'border-slate-800' : 'border-slate-200'">
+                        <img 
+                            src="1000183842.jpg" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x500/0f172a/ffffff?text=Ready+for+Next+Chapter+-+UNAIR';" 
+                            alt="Melangkah ke Dunia Profesional - Universitas Airlangga" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"></div>
+                        <div class="absolute bottom-4 left-5 right-5 text-white">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-accent-400">Next Chapter</span>
+                            <p class="font-display font-bold text-base sm:text-lg mt-0.5">Melangkah Pasti ke Dunia Profesional</p>
+                            <p class="text-xs opacity-80 mt-0.5">Siap berkontribusi dengan dedikasi, kreativitas, dan ketelitian kerja.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Education Timeline -->
+                <div class="lg:col-span-6 space-y-5">
+                    <h3 class="font-display font-bold text-xl flex items-center gap-2.5 px-1">
+                        <span class="w-8 h-8 rounded-lg bg-accent-500/10 text-accent-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </span>
+                        Latar Belakang Pendidikan
+                    </h3>
+
+                    <!-- UNAIR Card -->
+                    <div class="p-6 rounded-3xl border relative overflow-hidden transition hover:border-primary-500/50"
+                         :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-primary-600/10 text-primary-600">
+                                    Agustus 2022 – September 2025
+                                </span>
+                                <h4 class="font-display font-bold text-lg sm:text-xl mt-2">Universitas Airlangga</h4>
+                                <p class="text-sm font-medium opacity-80">Program Studi Bahasa Inggris (Fakultas Vokasi)</p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-2xl text-right border"
+                                 :class="darkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'">
+                                <span class="text-[10px] uppercase tracking-wider opacity-60 block">IPK Akhir</span>
+                                <span class="font-display font-extrabold text-lg text-primary-600">3.56<span class="text-xs font-normal opacity-60">/4.00</span></span>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3.5 rounded-2xl text-xs sm:text-sm border"
+                             :class="darkMode ? 'bg-slate-950/60 border-slate-800/80 text-slate-300' : 'bg-slate-50 border-slate-200/70 text-slate-700'">
+                            <span class="font-semibold text-primary-600 block mb-1">
+                                <i class="fa-solid fa-book-bookmark mr-1"></i> Tugas Akhir:
+                            </span>
+                            <em>"The Use of Descriptive and Persuasive Elements in Building DA Trans Company Profile"</em>
+                        </div>
+                    </div>
+
+                    <!-- MAN Sidoarjo Card -->
+                    <div class="p-6 rounded-3xl border transition hover:border-accent-500/50"
+                         :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-accent-500/10 text-accent-600">
+                                    Juli 2019 – Mei 2022
+                                </span>
+                                <h4 class="font-display font-bold text-lg sm:text-xl mt-2">MAN Sidoarjo</h4>
+                                <p class="text-sm font-medium opacity-80">Jurusan Ilmu Pengetahuan Sosial (IPS)</p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-2xl text-right border"
+                                 :class="darkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'">
+                                <span class="text-[10px] uppercase tracking-wider opacity-60 block">Nilai Rata-Rata</span>
+                                <span class="font-display font-extrabold text-lg text-accent-600">85.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 02. SKILLS & COMPETENCIES SECTION -->
+    <section id="skills" class="py-16 sm:py-24 border-t" :class="darkMode ? 'border-slate-800/80' : 'border-slate-200/80'">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-primary-600">02. Capabilities</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Keahlian Teknis & Soft Skills</h2>
+                </div>
+                <!-- Language Proficiency Badges -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-2"
+                          :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Bahasa Indonesia (Native)
+                    </span>
+                    <span class="px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-2"
+                          :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'">
+                        <span class="w-2 h-2 rounded-full bg-primary-500"></span> English (Professional Bilingual)
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Hard Skills & Tools -->
+                <div class="space-y-4">
+                    <h3 class="font-display font-bold text-lg flex items-center gap-2 text-primary-600">
+                        <i class="fa-solid fa-laptop-code"></i> Hard Skills & Tools
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <template x-for="skill in hardSkills" :key="skill.name">
+                            <div class="p-5 rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:border-primary-500/50"
+                                 :class="darkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200/90 shadow-sm'">
+                                <div class="w-10 h-10 rounded-xl bg-primary-600/10 text-primary-600 flex items-center justify-center text-base mb-3.5">
+                                    <i :class="skill.icon"></i>
+                                </div>
+                                <h4 class="font-display font-bold text-base" x-text="skill.name"></h4>
+                                <p class="text-xs opacity-75 mt-1.5 leading-relaxed" x-text="skill.desc"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Soft Skills -->
+                <div class="space-y-4">
+                    <h3 class="font-display font-bold text-lg flex items-center gap-2 text-accent-600">
+                        <i class="fa-solid fa-people-arrows"></i> Interpersonal & Soft Skills
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <template x-for="skill in softSkills" :key="skill.name">
+                            <div class="p-5 rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:border-accent-500/50"
+                                 :class="darkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200/90 shadow-sm'">
+                                <div class="w-10 h-10 rounded-xl bg-accent-500/10 text-accent-600 flex items-center justify-center text-base mb-3.5">
+                                    <i :class="skill.icon"></i>
+                                </div>
+                                <h4 class="font-display font-bold text-base" x-text="skill.name"></h4>
+                                <p class="text-xs opacity-75 mt-1.5 leading-relaxed" x-text="skill.desc"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03. EXPERIENCE & ORGANIZATION SECTION -->
+    <section id="experience" class="py-16 sm:py-24 border-t" :class="darkMode ? 'border-slate-800/80 bg-slate-900/40' : 'border-slate-200/80 bg-white'">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-primary-600">03. Track Record</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Pengalaman Kerja & Organisasi</h2>
+                </div>
+
+                <!-- Interactive Filter Tabs (Alpine.js) -->
+                <div class="inline-flex p-1.5 rounded-2xl border self-start"
+                     :class="darkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'">
+                    <button 
+                        @click="expFilter = 'all'" 
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+                        :class="expFilter === 'all' ? 'bg-primary-600 text-white shadow' : 'opacity-75 hover:opacity-100'"
+                    >
+                        Semua (5)
+                    </button>
+                    <button 
+                        @click="expFilter = 'work'" 
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+                        :class="expFilter === 'work' ? 'bg-primary-600 text-white shadow' : 'opacity-75 hover:opacity-100'"
+                    >
+                        Magang Kerja (2)
+                    </button>
+                    <button 
+                        @click="expFilter = 'org'" 
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+                        :class="expFilter === 'org' ? 'bg-primary-600 text-white shadow' : 'opacity-75 hover:opacity-100'"
+                    >
+                        Organisasi (3)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Experience Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <template x-for="item in filteredExperiences" :key="item.id">
+                    <div 
+                        class="group p-6 sm:p-7 rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl flex flex-col justify-between"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800 hover:border-primary-500/50' : 'bg-slate-50/60 border-slate-200/90 hover:bg-white hover:border-primary-500/50'"
+                    >
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <span 
+                                    class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+                                    :class="item.type === 'work' ? 'bg-blue-600/10 text-blue-600' : 'bg-teal-600/10 text-teal-600'"
+                                    x-text="item.type === 'work' ? 'Pengalaman Magang' : 'Organisasi'"
+                                ></span>
+                                <span class="text-xs font-mono opacity-70" x-text="item.period"></span>
+                            </div>
+
+                            <h3 class="font-display font-bold text-lg sm:text-xl group-hover:text-primary-600 transition" x-text="item.role"></h3>
+                            <p class="text-sm font-semibold opacity-80 mt-1 flex items-center gap-2">
+                                <i class="fa-solid fa-building-columns text-xs text-primary-600"></i>
+                                <span x-text="item.organization"></span>
+                            </p>
+
+                            <ul class="mt-4 space-y-2 text-xs sm:text-sm opacity-85 leading-relaxed">
+                                <template x-for="point in item.points" :key="point">
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-primary-600 mt-1 text-xs shrink-0"></i>
+                                        <span x-text="point"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t flex flex-wrap gap-2" :class="darkMode ? 'border-slate-800' : 'border-slate-200/70'">
+                            <template x-for="tag in item.tags" :key="tag">
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium border"
+                                      :class="darkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-600'"
+                                      x-text="tag"></span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04. PROJECTS & CREATIVE WORKS SECTION -->
+    <section id="projects" class="py-16 sm:py-24 border-t" :class="darkMode ? 'border-slate-800/80' : 'border-slate-200/80'">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="max-w-2xl">
+                    <span class="text-xs font-bold uppercase tracking-widest text-primary-600">04. Portfolio & Works</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Proyek Kreatif & Media Digital</h2>
+                    <p class="text-sm sm:text-base opacity-75 mt-2">
+                        Kumpulan karya tulis dwibahasa, kampanye visual periklanan, serta produksi media pembelajaran interaktif.
+                    </p>
+                </div>
+
+                <!-- Button to Google Drive Design Portfolio -->
+                <a 
+                    href="https://drive.google.com/drive/folders/1RI7jJLqAmVOsAArvsth1oJu4wjCV89ch" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-lg shadow-amber-500/20 hover:-translate-y-0.5 transition shrink-0 self-start md:self-auto"
+                >
+                    <i class="fa-brands fa-google-drive text-base"></i>
+                    <span>Lihat Hasil Karya Desain (Drive)</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                <template x-for="project in projects" :key="project.title">
+                    <div 
+                        class="group rounded-3xl border overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col justify-between"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800 hover:border-primary-500/60' : 'bg-white border-slate-200 hover:border-primary-500/60 shadow-sm'"
+                    >
+                        <div>
+                            <!-- Card Top Banner -->
+                            <div class="h-36 p-6 bg-gradient-to-br flex flex-col justify-between text-white relative overflow-hidden"
+                                 :class="project.gradient">
+                                <div class="flex items-center justify-between relative z-10">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md" x-text="project.year"></span>
+                                    <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-lg">
+                                        <i :class="project.icon"></i>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-medium opacity-90 relative z-10" x-text="project.category"></span>
+                                <!-- Decorative circle -->
+                                <div class="w-32 h-32 rounded-full bg-white/10 absolute -bottom-10 -right-10 group-hover:scale-125 transition-transform duration-500"></div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-6">
+                                <h3 class="font-display font-bold text-xl group-hover:text-primary-600 transition" x-text="project.title"></h3>
+                                <ul class="mt-4 space-y-2.5 text-xs sm:text-sm opacity-80 leading-relaxed">
+                                    <template x-for="detail in project.details" :key="detail">
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-primary-600 font-bold">•</span>
+                                            <span x-text="detail"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Badges -->
+                        <div class="px-6 pb-6 pt-2 flex flex-wrap gap-2">
+                            <template x-for="badge in project.badges" :key="badge">
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-primary-600/10 text-primary-600" x-text="badge"></span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05. CERTIFICATES GALLERY SECTION (Image Only Cards + Lightbox) -->
+    <section id="certificates" class="py-16 sm:py-24 border-t" :class="darkMode ? 'border-slate-800/80 bg-slate-900/30' : 'border-slate-200/80 bg-white'">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-primary-600">05. Credentials</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Sertifikat & Apresiasi</h2>
+                <p class="text-sm sm:text-base opacity-75 mt-2">
+                    Dokumentasi resmi sertifikat pemagangan instansi dan kepengurusan organisasi. Klik gambar untuk melihat ukuran penuh.
+                </p>
+            </div>
+
+            <!-- Grid Galeri Gambar Sertifikat -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <template x-for="(cert, idx) in certificates" :key="idx">
+                    <div 
+                        @click="selectedCert = cert"
+                        class="group relative rounded-2xl overflow-hidden border cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl aspect-[4/3] bg-slate-100 dark:bg-slate-900"
+                        :class="darkMode ? 'border-slate-800 hover:border-primary-500/60' : 'border-slate-200 hover:border-primary-500/60 shadow-sm'"
+                    >
+                        <img 
+                            :src="cert.src" 
+                            :onerror="'this.onerror=null; this.src=\'' + cert.fallback + '\';'" 
+                            :alt="cert.alt" 
+                            class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <!-- Subtle Hover Zoom Indicator -->
+                        <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/25 transition-colors flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity w-11 h-11 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-lg">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i>
+                            </span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Lightbox Modal untuk Perbesar Gambar Sertifikat -->
+        <div 
+            x-show="selectedCert !== null" 
+            x-transition.opacity
+            @click="selectedCert = null"
+            @keydown.escape.window="selectedCert = null"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm"
+            style="display: none;"
+        >
+            <div class="relative max-w-4xl w-full flex flex-col items-center" @click.stop>
+                <button 
+                    @click="selectedCert = null" 
+                    class="self-end mb-3 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"
+                    aria-label="Tutup Pratinjau"
+                >
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <template x-if="selectedCert">
+                    <img 
+                        :src="selectedCert.src" 
+                        :onerror="'this.onerror=null; this.src=\'' + selectedCert.fallback + '\';'" 
+                        :alt="selectedCert.alt" 
+                        class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain bg-white"
+                    >
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="py-16 sm:py-24 border-t" :class="darkMode ? 'border-slate-800/80 bg-slate-900/40' : 'border-slate-200/80 bg-white'">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl p-8 sm:p-12 border relative overflow-hidden text-center"
+                 :class="darkMode ? 'bg-gradient-to-b from-slate-900 to-slate-950 border-slate-800' : 'bg-gradient-to-b from-slate-50 to-white border-slate-200 shadow-xl'">
+                
+                <div class="max-w-2xl mx-auto space-y-4">
+                    <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-primary-600/10 text-primary-600">
+                        Let's Connect
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl">
+                        Tertarik Berkolaborasi atau Diskusi Peluang Kerja?
+                    </h2>
+                    <p class="text-sm sm:text-base opacity-75 leading-relaxed">
+                        Saya terbuka untuk peluang penuh waktu, kontrak, maupun kolaborasi proyek di bidang administrasi digital, penulisan konten dwibahasa, manajemen proyek, dan komunikasi publik.
+                    </p>
+                </div>
+
+                <!-- Social & Direct Contact Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mt-10">
+                    <!-- Email -->
+                    <a 
+                        href="mailto:nafisahdaradinanti@gmail.com"
+                        class="group p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 transition hover:-translate-y-1 hover:border-primary-600"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'"
+                    >
+                        <div class="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-500 group-hover:bg-rose-500 group-hover:text-white flex items-center justify-center text-lg transition">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <span class="font-display font-bold text-sm">Email</span>
+                        <span class="text-xs opacity-70 truncate max-w-full">nafisahdaradinanti@...</span>
+                    </a>
+
+                    <!-- WhatsApp -->
+                    <a 
+                        href="https://wa.me/6282140543011" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="group p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 transition hover:-translate-y-1 hover:border-emerald-500"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'"
+                    >
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white flex items-center justify-center text-lg transition">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+                        <span class="font-display font-bold text-sm">WhatsApp</span>
+                        <span class="text-xs opacity-70">+62 821-4054-3011</span>
+                    </a>
+
+                    <!-- LinkedIn -->
+                    <a 
+                        href="https://www.linkedin.com/search/results/all/?keywords=Nafisah%20Daradinanti" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="group p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 transition hover:-translate-y-1 hover:border-blue-600"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'"
+                    >
+                        <div class="w-11 h-11 rounded-xl bg-blue-600/10 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-lg transition">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </div>
+                        <span class="font-display font-bold text-sm">LinkedIn</span>
+                        <span class="text-xs opacity-70">Nafisah Daradinanti</span>
+                    </a>
+
+                    <!-- Design Portfolio (Google Drive) -->
+                    <a 
+                        href="https://drive.google.com/drive/folders/1RI7jJLqAmVOsAArvsth1oJu4wjCV89ch" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="group p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 transition hover:-translate-y-1 hover:border-amber-500"
+                        :class="darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'"
+                    >
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-500 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center text-lg transition">
+                            <i class="fa-brands fa-google-drive"></i>
+                        </div>
+                        <span class="font-display font-bold text-sm">Design Portfolio</span>
+                        <span class="text-xs opacity-70">Koleksi Karya Desain</span>
+                    </a>
+                </div>
+
+                <!-- Quick Copy Action -->
+                <div class="mt-8 pt-6 border-t flex flex-wrap items-center justify-center gap-3 text-xs"
+                     :class="darkMode ? 'border-slate-800' : 'border-slate-200/80'">
+                    <span class="opacity-70">Butuh menyalin kontak cepat?</span>
+                    <button 
+                        @click="copyText('nafisahdaradinanti@gmail.com', 'Email Disalin!', 'nafisahdaradinanti@gmail.com siap digunakan.')"
+                        class="px-3.5 py-1.5 rounded-xl font-semibold bg-primary-600/10 text-primary-600 hover:bg-primary-600 hover:text-white transition"
+                    >
+                        Salin Email
+                    </button>
+                    <button 
+                        @click="copyText('+6282140543011', 'Nomor Disalin!', '+6282140543011 siap digunakan.')"
+                        class="px-3.5 py-1.5 rounded-xl font-semibold bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white transition"
+                    >
+                        Salin No. HP
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-8 border-t text-center text-xs opacity-70" :class="darkMode ? 'border-slate-800' : 'border-slate-200'">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 <strong>Nafisah Daradinanti</strong>. All rights reserved.</p>
+            <p>Crafted with HTML, Tailwind CSS & Alpine.js • Sidoarjo, Jawa Timur</p>
+        </div>
+    </footer>
+
+    <!-- Alpine.js State & Data Logic -->
+    <script>
+        function portfolioApp() {
+            return {
+                darkMode: false,
+                mobileMenuOpen: false,
+                cvModalOpen: false,
+                selectedCert: null,
+                expFilter: 'all',
+                toast: {
+                    show: false,
+                    title: '',
+                    message: ''
+                },
+
+                certificates: [
+                    {
+                        src: '1000183858.jpg',
+                        fallback: 'https://placehold.co/800x1050/1e293b/ffffff?text=Sertifikat+Setda+Provinsi+Jawa+Timur',
+                        alt: 'Sertifikat PKL Sekretariat Daerah Provinsi Jawa Timur'
+                    },
+                    {
+                        src: '1000183859.jpg',
+                        fallback: 'https://placehold.co/800x1050/0284c7/ffffff?text=Sertifikat+Magang+PDAM+Surya+Sembada',
+                        alt: 'Sertifikat Pemagangan PDAM Surya Sembada Kota Surabaya'
+                    },
+                    {
+                        src: 'E-Sertif Edso Workshop Bahasa Inggris 2023 3221058 (1).jpg',
+                        fallback: 'https://placehold.co/1050x750/2563eb/ffffff?text=Sertifikat+EDSO+Workshop+2023',
+                        alt: 'Sertifikat Panitia EDSO Workshop 2023'
+                    },
+                    {
+                        src: 'E-Sertif Edso Social Expedition Bahasa Inggris 2024 3221058 (1).jpg',
+                        fallback: 'https://placehold.co/1050x750/0891b2/ffffff?text=Sertifikat+EDSO+Social+Expedition+2024',
+                        alt: 'Sertifikat Panitia EDSO Social Expedition 2024'
+                    },
+                    {
+                        src: 'E-Sertif Kepengurusan Hima Bahasa Inggris 2023 3221058 (1) (1).jpg',
+                        fallback: 'https://placehold.co/1050x750/4f46e5/ffffff?text=Sertifikat+Kepengurusan+HIMA+2023',
+                        alt: 'Sertifikat Apresiasi Kepengurusan HIMA D-III Bahasa Inggris 2023'
+                    }
+                ],
+
+                hardSkills: [
+                    {
+                        name: 'Microsoft Project',
+                        icon: 'fa-solid fa-diagram-project',
+                        desc: 'Terampil dalam perencanaan jadwal, alokasi sumber daya, dan manajemen tugas terstruktur.'
+                    },
+                    {
+                        name: 'Bilingual Writing',
+                        icon: 'fa-solid fa-feather-pointed',
+                        desc: 'Penulisan kreatif, naskah profil perusahaan, dan artikel dalam Bahasa Indonesia & Inggris.'
+                    },
+                    {
+                        name: 'Social Media & Content',
+                        icon: 'fa-solid fa-hashtag',
+                        desc: 'Perencanaan, pembuatan materi promosi visual/video, serta pengelolaan kampanye digital.'
+                    },
+                    {
+                        name: 'Digital Data & Archiving',
+                        icon: 'fa-solid fa-server',
+                        desc: 'Digitalisasi arsip fisik, verifikasi akurasi data pelanggan, dan input ke aplikasi perusahaan.'
+                    }
+                ],
+
+                softSkills: [
+                    {
+                        name: 'Komunikasi Efektif',
+                        icon: 'fa-solid fa-comments',
+                        desc: 'Komunikasi lisan dan tulisan yang jelas dalam Bahasa Indonesia maupun Inggris.'
+                    },
+                    {
+                        name: 'Berpikir Kreatif',
+                        icon: 'fa-solid fa-lightbulb',
+                        desc: 'Mampu merancang konsep konten edukatif dan promosi yang menarik perhatian audiens.'
+                    },
+                    {
+                        name: 'Adaptabilitas Tinggi',
+                        icon: 'fa-solid fa-arrows-rotate',
+                        desc: 'Cepat menyesuaikan diri dengan sistem kerja baru, baik di instansi pemerintah maupun tim kreatif.'
+                    },
+                    {
+                        name: 'Manajemen Waktu',
+                        icon: 'fa-solid fa-clock',
+                        desc: 'Efisien dalam mengatur prioritas berbagai tugas dan memenuhi tenggat waktu secara konsisten.'
+                    }
+                ],
+
+                experiences: [
+                    {
+                        id: 1,
+                        type: 'work',
+                        role: 'Magang – Biro Administrasi Pimpinan',
+                        organization: 'Sekretariat Daerah Provinsi Jawa Timur',
+                        period: 'Februari 2025 – Juli 2025',
+                        points: [
+                            'Melakukan pemindaian, penjilidan, dan pengarsipan dokumen resmi pemerintahan.',
+                            'Memilah surat asli dan arsip, serta mendistribusikan berkas untuk ditandatangani pimpinan.',
+                            'Mengelola undangan resmi untuk Gubernur Jawa Timur serta mendukung persiapan kegiatan protokoler.',
+                            'Berkomunikasi dan berkoordinasi dengan staf dalam menunjang kelancaran agenda pimpinan daerah.'
+                        ],
+                        tags: ['Protokoler', 'Administrasi Pimpinan', 'Pengarsipan Digital', 'Koordinasi']
+                    },
+                    {
+                        id: 2,
+                        type: 'work',
+                        role: 'Magang – Pengelolaan & Digitalisasi Data',
+                        organization: 'PDAM Surya Sembada Kota Surabaya',
+                        period: 'Juni 2024 – Agustus 2024',
+                        points: [
+                            'Melakukan digitalisasi dan verifikasi data pelanggan dari arsip fisik ke sistem aplikasi milik PDAM.',
+                            'Menginput data RAB dan nomor pelanggan ke aplikasi perusahaan sesuai prosedur operasional.',
+                            'Terlibat dalam kegiatan lapangan seperti pindah meter dan catat meter untuk memastikan akurasi data.',
+                            'Mengembangkan keterampilan teknis pengelolaan data serta kerja tim lintas divisi.'
+                        ],
+                        tags: ['Digitalisasi Data', 'Verifikasi Sistem', 'Input RAB', 'Data Akurasi']
+                    },
+                    {
+                        id: 3,
+                        type: 'org',
+                        role: 'Hubungan Masyarakat (Humas)',
+                        organization: 'ESE (Social Expedition)',
+                        period: 'Februari 2024 – Maret 2024',
+                        points: [
+                            'Mengelola komunikasi internal dan eksternal serta layanan informasi dengan panitia, tamu, dan mitra.',
+                            'Mengorganisir strategi promosi acara agar berjalan selaras dengan target kegiatan.',
+                            'Memberikan panduan komunikasi kepada departemen lain untuk mendukung kesuksesan acara.'
+                        ],
+                        tags: ['Public Relations', 'Media & Promosi', 'Stakeholder Communication']
+                    },
+                    {
+                        id: 4,
+                        type: 'org',
+                        role: 'Anggota Departemen Entrepreneurship',
+                        organization: 'HIMA EDSO (English Diploma Student Organization)',
+                        period: 'Maret 2023 – Februari 2024',
+                        points: [
+                            'Mengelola acara dan program kerja kewirausahaan organisasi untuk melatih perencanaan dan koordinasi.',
+                            'Mengembangkan keterampilan interpersonal melalui interaksi langsung dengan pelanggan.',
+                            'Menjaga komunikasi lisan dan tulisan yang efektif dengan seluruh pihak terkait.'
+                        ],
+                        tags: ['Event Planning', 'Entrepreneurship', 'Customer Relations']
+                    },
+                    {
+                        id: 5,
+                        type: 'org',
+                        role: 'Bendahara Kegiatan',
+                        organization: 'EDSO WORKSHOP',
+                        period: 'Agustus 2023 – November 2023',
+                        points: [
+                            'Menyusun Rencana Anggaran Biaya (RAB) dan laporan pertanggungjawaban keuangan workshop.',
+                            'Menyelesaikan tantangan keuangan dengan solusi alokasi yang tepat dan transparan.',
+                            'Berkolaborasi lintas departemen untuk memastikan kelancaran operasional acara.'
+                        ],
+                        tags: ['Financial Budgeting', 'Laporan Keuangan', 'Cross-Team Collaboration']
+                    }
+                ],
+
+                projects: [
+                    {
+                        title: 'Proyek Penulisan Dwibahasa',
+                        year: '2023 – 2024',
+                        category: 'Creative Writing & Publishing',
+                        icon: 'fa-solid fa-book-open',
+                        gradient: 'from-blue-600 to-indigo-700',
+                        details: [
+                            'Menerbitkan 4 karya tulis dwibahasa (Indonesia & Inggris).',
+                            'Mencakup genre buku cerita anak, novel fiksi, hingga artikel majalah.',
+                            'Menerapkan penyuntingan linguistik yang ramah pembaca lintas usia.'
+                        ],
+                        badges: ['Bilingual ID/EN', '4 Published Works', 'Storytelling']
+                    },
+                    {
+                        title: 'Proyek Periklanan & Kampanye Visual',
+                        year: '2024',
+                        category: 'Digital Marketing & Production',
+                        icon: 'fa-solid fa-video',
+                        gradient: 'from-cyan-600 to-blue-700',
+                        details: [
+                            'Memproduksi foto dan video promosi untuk format iklan TV dan Instagram Reels.',
+                            'Mendesain poster pemasaran resmi untuk Prodi Bahasa Inggris Fakultas Vokasi UNAIR.',
+                            'Membuat video profil promosi institusi Universitas Airlangga.'
+                        ],
+                        badges: ['TV & Reels Ads', 'Visual Poster', 'Brand Promotion']
+                    },
+                    {
+                        title: 'Proyek Lagu & Video Edukasi',
+                        year: '2024',
+                        category: 'Media Assisted Language Learning',
+                        icon: 'fa-solid fa-music',
+                        gradient: 'from-indigo-600 to-purple-700',
+                        details: [
+                            'Menciptakan lebih dari 10 lagu anak-anak dan video kreatif interaktif.',
+                            'Dikembangkan untuk mata kuliah Media Assisted Language Learning.',
+                            'Memadukan metode pembelajaran bahasa dengan audio-visual yang menyenangkan.'
+                        ],
+                        badges: ['10+ Songs & Videos', 'EdTech Media', 'Audio-Visual']
+                    }
+                ],
+
+                get filteredExperiences() {
+                    if (this.expFilter === 'all') return this.experiences;
+                    return this.experiences.filter(item => item.type === this.expFilter);
+                },
+
+                showToast(title, message) {
+                    this.toast.title = title;
+                    this.toast.message = message;
+                    this.toast.show = true;
+                    setTimeout(() => {
+                        this.toast.show = false;
+                    }, 3500);
+                },
+
+                copyText(text, title, message) {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = text;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    try {
+                        document.execCommand('copy');
+                        this.showToast(title, message);
+                    } catch (err) {
+                        this.showToast('Gagal Menyalin', 'Silakan salin teks secara manual.');
+                    }
+                    document.body.removeChild(tempInput);
+                },
+
+                downloadSummaryTxt() {
+                    const content = `CURRICULUM VITAE - NAFISAH DARADINANTI
+Kontak: +6282140543011 | Email: nafisahdaradinanti@gmail.com | Lokasi: Sidoarjo, Jawa Timur
+Kepribadian: INFJ-A | Bahasa: Indonesia, Inggris
+
+PROFIL
+Lulusan Universitas Airlangga, Program Studi Bahasa Inggris (IPK 3.56/4.00), dengan pengalaman magang di instansi pemerintahan dan perusahaan daerah, serta aktif dalam berbagai proyek konten dan organisasi.
+
+PENDIDIKAN
+- Universitas Airlangga | Program Studi Bahasa Inggris (2022 - 2025) | IPK: 3.56/4.00
+- MAN Sidoarjo | IPS (2019 - 2022) | Rata-rata: 85
+
+PENGALAMAN KERJA
+1. Sekretariat Daerah Provinsi Jawa Timur - Biro Administrasi Pimpinan, Magang (Feb 2025 - Jul 2025)
+2. PDAM Surya Sembada Kota Surabaya - Magang Digitalisasi Data (Jun 2024 - Agu 2024)
+
+PROYEK UNGGULAN
+- Proyek Penulisan (2023-2024): Menerbitkan 4 karya dwibahasa (buku cerita anak, novel, majalah).
+- Proyek Periklanan (2024): Foto & video iklan TV/Reels, poster pemasaran Vokasi UNAIR.
+- Proyek Lagu dan Video (2024): 10+ lagu anak & video kreatif untuk Media Assisted Language Learning.`;
+
+                    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'CV_Nafisah_Daradinanti.txt';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    this.cvModalOpen = false;
+                    this.showToast('CV Berhasil Diunduh!', 'File CV_Nafisah_Daradinanti.txt telah disimpan.');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
